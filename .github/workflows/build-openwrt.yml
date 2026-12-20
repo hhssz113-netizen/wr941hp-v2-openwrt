@@ -1,0 +1,28 @@
+name: Build OpenWrt for WR941HP v2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build OpenWrt with ImageBuilder
+        uses: openwrt/gh-action-sdk@main
+        env:
+          ARCH: ath79-generic
+          VERSION: 24.10.0
+        with:
+          script: |
+            make image \
+              PROFILE="tplink_tl-wr941hp-v2" \
+              PACKAGES="luci-app-sqm sqm-scripts"
+
+      - name: Upload Firmware Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wr941hp-v2-openwrt-sqm
+          path: bin/targets/ath79/generic/*sysupgrade.bin
