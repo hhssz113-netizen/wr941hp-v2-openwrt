@@ -7,22 +7,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y wget tar zstd
 
-      - name: Build OpenWrt with ImageBuilder
-        uses: openwrt/gh-action-sdk@main
-        env:
-          ARCH: ath79-generic
-          VERSION: 24.10.8
-        with:
-          script: |
-            make image \
-              PROFILE="tplink_tl-wr941hp-v2" \
-              PACKAGES="luci-app-sqm sqm-scripts"
+      - name: Download & build with ImageBuilder
+        run: |
+          VER="24.10.8"
+          TARGET="ath79/generic"
+          ARCHIVE="openwrt-imagebuilder-${VER}-ath79-generic.Linux-x86_64.tar.zst"
+          wget -q "https://downloads.openwrt.org/releases/${VER}/targets/${TARGET}/${ARCHIVE}"
+          tar -I zstd -xf "${ARCHIVE}"
+          cd openwrt-imagebuilder-${VER}-ath79-generic.Linux-x86_64
+          make image PROFILE="tplink_tl-wr941hp-v2" PACKAGES="luci-app-sqm sqm-scripts"
 
       - name: Upload Firmware Artifact
         uses: actions/upload-artifact@v4
         with:
           name: wr941hp-v2-openwrt-sqm
-          path: bin/targets/ath79/generic/*sysupgrade.bin
+          path: openwrt-imagebuilder-*/bin/targets/ath79/generic/*tplink_tl-wr941hp-v2*sysupgrade.bin
+          if-no-files-found: error
